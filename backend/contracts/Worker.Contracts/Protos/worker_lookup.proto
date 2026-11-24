@@ -15,7 +15,7 @@ message WorkerExistsRequest {
 
 message WorkerExistsResponse {
   bool exists = 1;
-  bool isActive = 2;
+  bool is_active = 2;
 }
 
 message WorkerSummaryRequest {
@@ -25,5 +25,5 @@ message WorkerSummaryRequest {
 message WorkerSummaryResponse {
   string worker_id = 1;
   string worker_display_name = 2;
-  bool isActive = 3;
+  bool is_active = 3;
 }

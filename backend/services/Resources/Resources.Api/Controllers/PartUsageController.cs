@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Resources.Api.Context;
 using Resources.Api.DTOs;
 using Resources.Api.Models;
+using Contracts.TripLookup;
 
 namespace Resources.Api.Controllers;
 
@@ -11,10 +12,14 @@ namespace Resources.Api.Controllers;
 public class PartUsageController : ControllerBase
 {
     private readonly ResourcesDbContext _context;
+    private readonly TripLookup.TripLookupClient _tripLookupClient;
 
-    public PartUsageController(ResourcesDbContext context)
+    public PartUsageController(
+        ResourcesDbContext context,
+        TripLookup.TripLookupClient tripLookupClient)
     {
         _context = context;
+        _tripLookupClient = tripLookupClient;
     }
 
     [HttpGet("trip/{tripId}")]
@@ -46,6 +51,16 @@ public class PartUsageController : ControllerBase
         if (resource == null)
         {
             return NotFound("Podany zasób nie istnieje!");
+        }
+
+        var tripExists = await _tripLookupClient.ExistsAsync(new TripExistsRequest
+        {
+            TripId = usage.TripId.ToString()
+        });
+
+        if (!tripExists.Exists)
+        {
+            return NotFound("Podany wyjazd nie istnieje!");
         }
 
         if (resource.Type != ResourceType.Consumable)

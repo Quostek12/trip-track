@@ -9,11 +9,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenLocalhost(7002, listenOptions =>
+    options.ListenLocalhost(builder.Configuration.GetValue<int?>("HttpPort") ?? 7002, listenOptions =>
     {
         listenOptions.Protocols = HttpProtocols.Http1;
     });
-    options.ListenLocalhost(7102, listenOptions =>
+    options.ListenLocalhost(builder.Configuration.GetValue<int?>("GrpcPort") ?? 7102, listenOptions =>
     {
         listenOptions.Protocols = HttpProtocols.Http2;
     });
@@ -57,6 +57,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 app.Run();

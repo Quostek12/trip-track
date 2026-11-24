@@ -25,9 +25,13 @@ public class WorkersDbContext : DbContext
             entity.Property(e => e.FirstName).IsRequired().HasMaxLength(100);
             entity.Property(e => e.LastName).IsRequired().HasMaxLength(100);
             entity.Property(e => e.Email).IsRequired().HasMaxLength(250);
+            entity.Property(e => e.PhoneNumber).IsRequired().HasMaxLength(15);
+            entity.Property(e => e.JobTitle).IsRequired().HasMaxLength(100);
             entity.HasIndex(e => e.Email).IsUnique();
             
             entity.HasMany(worker => worker.WorkerSkills).WithOne().HasForeignKey(s => s.WorkerId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(worker => worker.WorkerSchedules).WithOne().HasForeignKey(sch => sch.WorkerId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Models.WorkerSkill>(entity =>

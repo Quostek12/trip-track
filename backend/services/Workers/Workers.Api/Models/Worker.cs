@@ -8,8 +8,9 @@ public class Worker
     public string Email { get; set; } = string.Empty;
     public string JobTitle { get; set; } = string.Empty;
     public string PhoneNumber { get; set; } = string.Empty;
-    public bool IsActive { get; set; }
-    public DateTime HIredAt { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime HiredAt { get; set; }
 
     public ICollection<WorkerSkill> WorkerSkills { get; set; } = new List<WorkerSkill>();
+    public ICollection<WorkerSchedule> WorkerSchedules { get; set; } = new List<WorkerSchedule>();
 }

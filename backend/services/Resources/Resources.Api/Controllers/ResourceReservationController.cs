@@ -4,6 +4,8 @@ using Resources.Api.Context;
 using Resources.Api.DTOs;
 using Resources.Api.Models;
 using Shared.Services;
+using Contracts.TripLookup;
+using Worker.Contracts;
 
 namespace Resources.Api.Controllers;
 
@@ -13,11 +15,19 @@ public class ResourceReservationController : ControllerBase
 {
     private readonly ResourcesDbContext _context;
     private readonly IUserService _userService;
+    private readonly TripLookup.TripLookupClient _tripLookupClient;
+    private readonly WorkerLookup.WorkerLookupClient _workerLookupClient;
 
-    public ResourceReservationController(ResourcesDbContext context, IUserService userService) 
+    public ResourceReservationController(
+        ResourcesDbContext context,
+        IUserService userService,
+        TripLookup.TripLookupClient tripLookupClient,
+        WorkerLookup.WorkerLookupClient workerLookupClient)
     {
         _context = context;
         _userService = userService;
+        _tripLookupClient = tripLookupClient;
+        _workerLookupClient = workerLookupClient;
     }
 
     /// <summary>
@@ -115,12 +125,32 @@ public class ResourceReservationController : ControllerBase
         if (dbResource == null)
         {
             return NotFound("Podany zasób nie istnieje!");
-        } else if (userId == Guid.Empty || userId == null)
+        }
+
+        if (userId == Guid.Empty || userId == null)
         {
             return BadRequest("Id użytkownika jest błędne!");
         }
 
- 
+        var tripExists = await _tripLookupClient.ExistsAsync(new TripExistsRequest
+        {
+            TripId = resourceReservationDto.TripId.ToString()
+        });
+
+        if (!tripExists.Exists)
+        {
+            return NotFound("Podany wyjazd nie istnieje!");
+        }
+
+        var workerExists = await _workerLookupClient.ExistsAsync(new WorkerExistsRequest
+        {
+            WorkerId = userId.Value.ToString()
+        });
+
+        if (!workerExists.Exists || !workerExists.IsActive)
+        {
+            return BadRequest("Taki użytkownik nie istnieje lub jest nieaktywny!");
+        }
 
         var newReservation = new ResourceReservation
         {

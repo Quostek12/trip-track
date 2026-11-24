@@ -25,7 +25,7 @@ public sealed class WorkerLookupService : WorkerLookup.WorkerLookupBase
 
         return new WorkerExistsResponse
         {
-            Exists = worker != null ? true : false,
+            Exists = worker is not null,
             IsActive = worker?.IsActive ?? false
         };
     }
@@ -40,11 +40,16 @@ public sealed class WorkerLookupService : WorkerLookup.WorkerLookupBase
         var worker = await _context.Workers.AsNoTracking()
             .FirstOrDefaultAsync(wrk => wrk.Id == workerId, context.CancellationToken);
 
+        if (worker is null)
+        {
+            throw new RpcException(new Status(StatusCode.NotFound, "Worker not found."));
+        }
+
         return new WorkerSummaryResponse
         {
-            WorkerId = worker?.Id.ToString()  ?? "",
-            WorkerDisplayName = worker?.FirstName + " " + worker?.LastName,
-            IsActive = worker?.IsActive ?? false
+            WorkerId = worker.Id.ToString(),
+            WorkerDisplayName = worker.FirstName + " " + worker.LastName,
+            IsActive = worker.IsActive
         };
     }
 }

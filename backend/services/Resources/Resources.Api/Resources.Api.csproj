@@ -21,7 +21,10 @@
     <ItemGroup>
         <ProjectReference Include="../../../shared/Shared.csproj"/>
         <ProjectReference Include="../../../contracts/Resource.Contracts/Protos/Resource.Contracts.csproj"/>
+        <ProjectReference Include="../../../contracts/Trip.Contracts/Protos/Trip.Contracts.csproj"/>
+        <ProjectReference Include="../../../contracts/Worker.Contracts/Protos/Worker.Contracts.csproj"/>
         <PackageReference Include="Grpc.AspNetCore" Version="2.66.0"/>
+        <PackageReference Include="Grpc.Net.ClientFactory" Version="2.66.0"/>
     </ItemGroup>
 
 </Project>

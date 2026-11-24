@@ -45,9 +45,12 @@ public sealed class TripLookupService : TripLookup.TripLookupBase
         var trip = await _context.Trips.AsNoTracking()
             .SingleOrDefaultAsync(item => item.Id == tripId, context.CancellationToken);
 
-        return trip is null
-            ? new TripSummaryResponse()
-            : new TripSummaryResponse
+        if (trip is null)
+        {
+            throw new RpcException(new Status(StatusCode.NotFound, "Trip not found."));
+        }
+
+        return new TripSummaryResponse
             {
                 TripNumber = trip.TripNumber,
                 Title = trip.Title,

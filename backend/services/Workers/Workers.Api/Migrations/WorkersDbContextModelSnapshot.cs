@@ -38,7 +38,7 @@ namespace Workers.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<DateTime>("HIredAt")
+                    b.Property<DateTime>("HiredAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsActive")
@@ -46,7 +46,8 @@ namespace Workers.Api.Migrations
 
                     b.Property<string>("JobTitle")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -55,7 +56,8 @@ namespace Workers.Api.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
 
                     b.HasKey("Id");
 
@@ -92,6 +94,8 @@ namespace Workers.Api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("WorkerId");
+
                     b.ToTable("WorkerSchedules");
                 });
 
@@ -122,6 +126,15 @@ namespace Workers.Api.Migrations
                     b.ToTable("WorkerSkills");
                 });
 
+            modelBuilder.Entity("Workers.Api.Models.WorkerSchedule", b =>
+                {
+                    b.HasOne("Workers.Api.Models.Worker", null)
+                        .WithMany("WorkerSchedules")
+                        .HasForeignKey("WorkerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Workers.Api.Models.WorkerSkill", b =>
                 {
                     b.HasOne("Workers.Api.Models.Worker", null)
@@ -133,6 +146,8 @@ namespace Workers.Api.Migrations
 
             modelBuilder.Entity("Workers.Api.Models.Worker", b =>
                 {
+                    b.Navigation("WorkerSchedules");
+
                     b.Navigation("WorkerSkills");
                 });
 #pragma warning restore 612, 618

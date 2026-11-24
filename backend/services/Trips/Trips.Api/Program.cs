@@ -11,11 +11,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenLocalhost(7003, listenOptions =>
+    options.ListenLocalhost(builder.Configuration.GetValue<int?>("HttpPort") ?? 7003, listenOptions =>
     {
         listenOptions.Protocols = HttpProtocols.Http1;
     });
-    options.ListenLocalhost(7103, listenOptions =>
+    options.ListenLocalhost(builder.Configuration.GetValue<int?>("GrpcPort") ?? 7103, listenOptions =>
     {
         listenOptions.Protocols = HttpProtocols.Http2;
     });
@@ -33,7 +33,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddGrpcClient<WorkerLookup.WorkerLookupClient>(opt =>
 {
-    opt.Address = new Uri("http://localhost:7102");
+    opt.Address = new Uri(builder.Configuration["Grpc:Workers"] ?? "http://localhost:7102");
 });
 
 var connString = builder.Configuration.GetConnectionString("DefaultConnection");

@@ -5,16 +5,18 @@ using System.Text.Json.Serialization;
 using System.Reflection;
 using Shared.Services;
 using Resources.Api.Services;
+using Contracts.TripLookup;
+using Worker.Contracts;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenLocalhost(7001, listenOptions =>
+    options.ListenLocalhost(builder.Configuration.GetValue<int?>("HttpPort") ?? 7001, listenOptions =>
     {
         listenOptions.Protocols = HttpProtocols.Http1;
     });
-    options.ListenLocalhost(7101, listenOptions =>
+    options.ListenLocalhost(builder.Configuration.GetValue<int?>("GrpcPort") ?? 7101, listenOptions =>
     {
         listenOptions.Protocols = HttpProtocols.Http2;
     });
@@ -28,6 +30,16 @@ builder.Services.AddCors(options =>
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
+});
+
+builder.Services.AddGrpcClient<TripLookup.TripLookupClient>(options =>
+{
+    options.Address = new Uri(builder.Configuration["Grpc:Trips"] ?? "http://localhost:7103");
+});
+
+builder.Services.AddGrpcClient<WorkerLookup.WorkerLookupClient>(options =>
+{
+    options.Address = new Uri(builder.Configuration["Grpc:Workers"] ?? "http://localhost:7102");
 });
 
 var connString = builder.Configuration.GetConnectionString("DefaultConnection");

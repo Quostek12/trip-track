@@ -30,7 +30,7 @@ public sealed class ResourceLookupService : ResourceLookup.ResourceLookupBase
         {
             Exists = resource is not null,
             Status = resource is null
-                ? ResourceStatus.Available
+                ? ResourceStatus.Unspecified
                 : ToContractStatus(resource.Status)
         };
     }
@@ -49,7 +49,7 @@ public sealed class ResourceLookupService : ResourceLookup.ResourceLookupBase
 
         if (resource is null)
         {
-            return new ResourceSummaryResponse { ResourceId = request.ResourceId };
+            throw new RpcException(new Status(StatusCode.NotFound, "Resource not found."));
         }
 
         return new ResourceSummaryResponse
@@ -66,7 +66,8 @@ public sealed class ResourceLookupService : ResourceLookup.ResourceLookupBase
         {
             Models.ResourceStatus.InUse => ResourceStatus.InUse,
             Models.ResourceStatus.Consumable => ResourceStatus.Consumable,
-            _ => ResourceStatus.Available
+            Models.ResourceStatus.Available => ResourceStatus.Available,
+            _ => ResourceStatus.Unspecified
         };
 
     private static ResourceType ToContractType(Models.ResourceType type) =>
@@ -74,6 +75,7 @@ public sealed class ResourceLookupService : ResourceLookup.ResourceLookupBase
         {
             Models.ResourceType.Consumable => ResourceType.Consumable,
             Models.ResourceType.Car => ResourceType.Car,
-            _ => ResourceType.Tool
+            Models.ResourceType.Tool => ResourceType.Tool,
+            _ => ResourceType.Unspecified
         };
 }
