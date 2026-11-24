@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Sdk Name="Aspire.AppHost.Sdk" Version="13.6.5" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsAspireHost>true</IsAspireHost>
+    <UserSecretsId>triptrack-apphost</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="13.6.5" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.6.5" />
+    <ProjectReference Include="../services/Auth/Auth.Api/Auth.Api.csproj" />
+    <ProjectReference Include="../services/Workers/Workers.Api/Workers.Api.csproj" />
+    <ProjectReference Include="../services/Trips/Trips.Api/Trips.Api.csproj" />
+    <ProjectReference Include="../services/Resources/Resources.Api/Resources.Api.csproj" />
+    <ProjectReference Include="../gateway/Gateway.Api/Gateway.Api.csproj" />
+  </ItemGroup>
+</Project>
