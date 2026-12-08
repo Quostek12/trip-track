@@ -1,0 +1,32 @@
+@use 'shared/styles' as ds;
+
+.navbar {
+  padding: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.navbar-title {
+  margin: 0 12px 0 4px;
+  padding: 4px;
+}
+
+.navigation-option {
+  margin: 4px 4px;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 2px solid transparent;
+
+  &.hover {
+    text-decoration: none;
+    color: var(--color-primary-hover);
+    transition: 0.3s;
+  }
+
+  &.active {
+    border-bottom-color: var(--color-secondary);
+  }
+}
+
+
+

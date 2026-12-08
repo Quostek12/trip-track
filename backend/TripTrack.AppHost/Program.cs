@@ -38,4 +38,20 @@ gateway.WithEnvironment("ReverseProxy__Clusters__workers-cluster__Destinations__
 gateway.WithEnvironment("ReverseProxy__Clusters__trips-cluster__Destinations__destination1__Address", trips.GetEndpoint("http"));
 gateway.WithEnvironment("ReverseProxy__Clusters__resources-cluster__Destinations__destination1__Address", resources.GetEndpoint("http"));
 
+// Match the development ports used by Nx and the shell's federation manifest.
+var profile = AddFrontend("profile", 4201);
+var tripsFrontend = AddFrontend("trips", 4202);
+var planner = AddFrontend("planner", 4203);
+
+AddFrontend("shell", 4200)
+    .WaitFor(profile)
+    .WaitFor(tripsFrontend)
+    .WaitFor(planner);
+
 builder.Build().Run();
+
+IResourceBuilder<ExecutableResource> AddFrontend(string project, int port) =>
+    builder.AddExecutable($"frontend-{project}", "bun", "../../frontend", "run", "nx", "serve", project)
+        .WithEnvironment("NX_DAEMON", "false")
+        .WithHttpEndpoint(port: port, targetPort: port, isProxied: false)
+        .WithHttpHealthCheck("/remoteEntry.json");

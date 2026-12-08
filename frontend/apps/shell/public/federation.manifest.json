@@ -1,0 +1,5 @@
+{
+	"planner": "http://localhost:4203/remoteEntry.json",
+	"profile": "http://localhost:4201/remoteEntry.json",
+	"trips": "http://localhost:4202/remoteEntry.json"
+}
