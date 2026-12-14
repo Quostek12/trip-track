@@ -11,8 +11,11 @@
     "@angular/forms": "~22.2.0",
     "@angular/platform-browser": "~22.2.0",
     "@angular/router": "~22.2.0",
-    "rxjs": "~7.8.0",
-    "es-module-shims": "^2.8.0"
+    "@protomaps/basemaps": "^5.7.2",
+    "es-module-shims": "^2.8.0",
+    "maplibre-gl": "^6.22.0",
+    "pmtiles": "^4.5.0",
+    "rxjs": "~7.8.0"
   },
   "devDependencies": {
     "@angular-architects/native-federation": "22",

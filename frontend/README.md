@@ -100,3 +100,15 @@ And join the Nx community:
 - [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
 - [Our Youtube channel](https://www.youtube.com/@nxdevtools)
 - [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+
+## Mapa wyjazdów
+
+Mapa korzysta z archiwum Protomaps `poland.pmtiles` w katalogu głównym repozytorium (obok `frontend/`). Serwer aplikacji Trips udostępnia je pod `/maps/poland.pmtiles` przez dowiązanie w `apps/trips/public/maps/`.
+
+Przy wdrożeniu na innym serwerze umieść właściwy plik pod `maps/poland.pmtiles` w katalogu wynikowym Trips, zastępując dowiązanie. Serwer plików musi obsługiwać żądania HTTP Range. Jeśli Shell i Trips działają pod różnymi originami, serwer Trips musi także zezwalać na dostęp z originu Shell i udostępniać nagłówek `ETag` przez CORS. Czcionki i ikony mapy są pobierane z Protomaps.
+
+### Trasa samochodowa A–B
+
+Z katalogu głównego repozytorium uruchom `docker compose -f deploy/compose.yaml up -d valhalla`. Valhalla buduje graf drogowy Polski z lokalnego `poland-261210.osm.pbf`. Zmienna `VALHALLA_OSM_PBF` pozwala wskazać inny plik. Graf jest przechowywany w wolumenie Compose. Pierwsze uruchomienie trwa do zakończenia importu. Gotowość można sprawdzić przez `curl --fail http://127.0.0.1:8002/status`.
+
+W Trips wybierz punkty A i B na mapie, a następnie kliknij „Wyznacz trasę”. Shell i samodzielny Trips przekazują lokalnie `POST /routing/route` do `http://127.0.0.1:8002/route`. Przy wdrożeniu skonfiguruj analogiczne przekierowanie na serwerze obsługującym frontend.

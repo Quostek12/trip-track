@@ -7,7 +7,10 @@ import {RouterLink, RouterLinkActive} from "@angular/router";
     RouterLink,
     RouterLinkActive
   ],
+  standalone: true,
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
 })
-export class Navbar {}
+export class Navbar {
+
+}

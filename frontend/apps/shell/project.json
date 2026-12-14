@@ -38,6 +38,7 @@
     "test": {
       "executor": "@angular/build:unit-test",
       "options": {
+        "buildTarget": "shell:esbuild:development",
         "watch": false
       }
     },
@@ -117,7 +118,8 @@
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "port": 4200
+        "port": 4200,
+        "proxyConfig": "apps/shell/proxy.conf.json"
       },
       "configurations": {
         "production": {

@@ -1,1 +1,207 @@
-<p>main-page works!</p>
+<link rel="stylesheet" [href]="mapStyles" />
+
+<section class="page" lang="pl" aria-labelledby="trips-title">
+  <header class="page-header">
+    <h1 id="trips-title">Wyjazdy</h1>
+    <p>Przegląd nadchodzących i zakończonych wyjazdów.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="trips-map-title">
+    <header class="panel-header">
+      <h2 id="trips-map-title">Mapa wyjazdów</h2>
+    </header>
+    <div class="route-layout">
+      <div class="map-column">
+        <div
+          #mapContainer
+          class="trip-map"
+          role="region"
+          (keydown.enter)="setPointAtCenter($event)"
+          aria-label="Mapa trasy samochodowej"
+        ></div>
+        @if (mapError()) {
+        <p class="muted" role="status">{{ mapError() }}</p>
+        } @else if (!mapReady()) {
+        <p class="muted" role="status">Wczytywanie mapy…</p>
+        }
+      </div>
+
+      <form
+        class="route-form"
+        aria-label="Formularz trasy"
+        (submit)="$event.preventDefault(); calculateRoute()"
+      >
+        <fieldset class="route-fields" [disabled]="!mapReady()">
+          <legend>Trasa</legend>
+
+          <div class="route-field">
+            <label for="route-start">Skąd (A)</label>
+            <button
+              type="button"
+              id="route-start"
+              class="route-button"
+              [attr.aria-pressed]="selecting() === 'A'"
+              (click)="selectPoint('A')"
+            >
+              {{ formatPoint(points().A) }}
+            </button>
+          </div>
+
+          @for (stop of stops(); track stop.id; let index = $index) {
+          <div class="route-field">
+            <label [for]="'route-stop-' + stop.id"
+              >Przystanek {{ index + 1 }}</label
+            >
+            <div class="stop-controls">
+              <button
+                type="button"
+                [id]="'route-stop-' + stop.id"
+                class="route-button"
+                [attr.aria-pressed]="selecting() === stop.id"
+                (click)="selectPoint(stop.id)"
+              >
+                {{ formatPoint(stop.coordinates) }}
+              </button>
+              <button
+                type="button"
+                class="route-button"
+                [attr.aria-label]="'Usuń przystanek ' + (index + 1)"
+                (click)="removeStop(stop.id)"
+              >
+                Usuń
+              </button>
+            </div>
+          </div>
+          }
+
+          <div class="route-field">
+            <label for="route-end">Dokąd (B)</label>
+            <button
+              type="button"
+              id="route-end"
+              class="route-button"
+              [attr.aria-pressed]="selecting() === 'B'"
+              (click)="selectPoint('B')"
+            >
+              {{ formatPoint(points().B) }}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="route-button add-stop"
+            (click)="addStop()"
+          >
+            Dodaj przystanek
+          </button>
+        </fieldset>
+
+        <div class="route-field">
+          <label for="route-worker">Pracownik</label>
+          <select
+            id="route-worker"
+            name="worker"
+            [disabled]="!workers()?.length"
+          >
+            <option value="">
+              {{ workerError() || (workers() === null ? 'Wczytywanie…' :
+              workers()?.length ? 'Wybierz pracownika' : 'Brak pracowników') }}
+            </option>
+            @for (worker of workers(); track worker.id) {
+            <option [value]="worker.id">
+              {{ worker.firstName }} {{ worker.lastName }}
+            </option>
+            }
+          </select>
+        </div>
+
+        <fieldset class="route-fields">
+          <legend>Zasoby do zabrania</legend>
+          @for (resource of equipment(); track resource.id) {
+          <label class="resource-option">
+            <input type="checkbox" name="resources" [value]="resource.id" />
+            {{ resource.name }}{{ resource.serialNumber ? ' · ' +
+            resource.serialNumber : '' }}
+          </label>
+          } @empty {
+          <p class="muted">
+            {{ resourceError() || (resources() === null ? 'Wczytywanie…' : 'Brak
+            zasobów') }}
+          </p>
+          }
+        </fieldset>
+
+        <div class="route-field">
+          <label for="route-car">Samochód</label>
+          <select id="route-car" name="car" [disabled]="!cars()?.length">
+            <option value="">
+              {{ resourceError() || (resources() === null ? 'Wczytywanie…' :
+              cars()?.length ? 'Wybierz samochód' : 'Brak samochodów') }}
+            </option>
+            @for (car of cars(); track car.id) {
+            <option [value]="car.id">
+              {{ car.name }}{{ car.serialNumber ? ' · ' + car.serialNumber : ''
+              }}
+            </option>
+            }
+          </select>
+        </div>
+
+        <div class="route-actions">
+          <button
+            type="submit"
+            class="route-button route-submit"
+            [disabled]="!canCalculate()"
+          >
+            Wyznacz trasę
+          </button>
+          @if (points().A || points().B || stops().length || selecting() !==
+          null) {
+          <button type="button" class="route-button" (click)="clearRoute()">
+            Wyczyść trasę
+          </button>
+          }
+        </div>
+        <p class="muted route-status" role="status">
+          @if (selecting() !== null) { Kliknij na mapie, aby ustawić wybrany
+          punkt. Enter na mapie wybiera jej środek. } @else if (routing()) {
+          Wyznaczanie trasy… } @else { {{ routeStatus() }} }
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="trip-list-title">
+    <header class="panel-header">
+      <h2 id="trip-list-title">Lista wyjazdów</h2>
+      <span class="muted">Dane przykładowe</span>
+    </header>
+
+    <ul class="trip-list">
+      @for (trip of trips; track trip.date) {
+      <li class="trip">
+        <time [attr.datetime]="trip.date" class="trip-date"
+          ><strong>{{ trip.day }}</strong> {{ trip.month }}</time
+        >
+        <div>
+          <h3>{{ trip.city }}</h3>
+          <p class="muted">{{ trip.description }}</p>
+          @if (mapReady()) {
+          <button
+            type="button"
+            class="show-on-map"
+            (click)="showOnMap(trip)"
+            [attr.aria-label]="'Pokaż na mapie: ' + trip.city"
+          >
+            Pokaż na mapie
+          </button>
+          }
+        </div>
+        <span class="status" [class.planned]="trip.planned">
+          {{ trip.planned ? 'Zaplanowany' : 'Zakończony' }}
+        </span>
+      </li>
+      }
+    </ul>
+  </section>
+</section>

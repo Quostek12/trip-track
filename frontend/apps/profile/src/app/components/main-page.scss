@@ -1,0 +1,61 @@
+@use 'shared/styles' as ds;
+@use 'shared/styles/feature-page';
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-lg);
+
+  .panel {
+    margin-top: 0;
+  }
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+
+  h3 {
+    font-size: var(--font-size-lg);
+  }
+}
+
+.initials {
+  display: grid;
+  flex: 0 0 48px;
+  place-items: center;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: #eaf5fc;
+  color: #17557a;
+  font-weight: var(--font-weight-bold);
+}
+
+.details {
+  margin: 0;
+
+  div {
+    padding-block: 12px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  dt {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+}
+
+@media (max-width: ds.$breakpoint-sm) {
+  .profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

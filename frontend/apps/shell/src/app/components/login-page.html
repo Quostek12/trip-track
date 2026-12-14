@@ -1,0 +1,27 @@
+<section class="login-card" aria-labelledby="login-title" lang="pl">
+  <h1 id="login-title">Logowanie</h1>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field">
+      <label for="login-email">Adres e-mail</label>
+      <input id="login-email" type="email" autocomplete="username" formControlName="email" required
+             [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+             [attr.aria-describedby]="form.controls.email.touched && form.controls.email.invalid ? 'email-error' : null">
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p id="email-error" class="error">Podaj poprawny adres e-mail.</p>
+      }
+    </div>
+    <div class="field">
+      <label for="login-password">Hasło</label>
+      <input id="login-password" type="password" autocomplete="current-password" formControlName="password" required
+             [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+             [attr.aria-describedby]="form.controls.password.touched && form.controls.password.invalid ? 'password-error' : null">
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p id="password-error" class="error">Podaj hasło.</p>
+      }
+    </div>
+    <button type="submit" [disabled]="pending()">{{ pending() ? 'Logowanie…' : 'Zaloguj się' }}</button>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </form>
+</section>

@@ -38,7 +38,8 @@
     "test": {
       "executor": "@angular/build:unit-test",
       "options": {
-        "watch": false
+        "watch": false,
+        "buildTarget": "trips:esbuild:development"
       }
     },
     "serve-static": {
@@ -71,6 +72,11 @@
           {
             "glob": "**/*",
             "input": "apps/trips/public"
+          },
+          {
+            "glob": "maplibre-gl{.css,-worker.mjs}",
+            "input": "node_modules/maplibre-gl/dist",
+            "output": "/maps/"
           }
         ],
         "styles": [
@@ -117,7 +123,8 @@
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "port": 4202
+        "port": 4202,
+        "proxyConfig": "apps/trips/proxy.conf.json"
       },
       "configurations": {
         "production": {

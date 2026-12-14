@@ -6,7 +6,8 @@
 /e2e/test-output/
 /.angular/
 .angular/
-
+*.pmtiles
+*osm.pbf
 # IDE / JetBrains
 .idea/
 *.sln.iml

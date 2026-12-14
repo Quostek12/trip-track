@@ -18,5 +18,29 @@ services:
       timeout: 3s
       retries: 10
     
+  valhalla:
+    image: ghcr.io/valhalla/valhalla-scripted:latest@sha256:64e98646a697709e8d419a42125871e970fe6ddc5d61c1bd0d0d04745e0705bc
+    profiles: [routing]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8002:8002"
+    environment:
+      server_threads: "2"
+    volumes:
+      - valhalla_data:/custom_files
+      - type: bind
+        source: ${VALHALLA_OSM_PBF:-../poland-261210.osm.pbf}
+        target: /custom_files/poland.osm.pbf
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8002/status"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30m
+      retries: 4
+
 volumes:
   postgres_data:
+  valhalla_data:

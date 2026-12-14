@@ -1,0 +1,45 @@
+@use 'shared/styles/feature-page';
+
+.agenda {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: clamp(8px, 3vw, 24px);
+  }
+
+  time {
+    padding-top: var(--spacing-sm);
+    color: #17557a;
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.agenda-item {
+  position: relative;
+  padding: var(--spacing-sm) 0 var(--spacing-lg) var(--spacing-md);
+  border-inline-start: 2px solid #d5e8f5;
+
+  &::before {
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-start: -5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    content: '';
+  }
+
+  h3 {
+    font-size: var(--font-size-md);
+  }
+}
+
+.agenda li:last-child .agenda-item {
+  padding-bottom: var(--spacing-sm);
+}
