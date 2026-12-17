@@ -7,7 +7,7 @@
 /.angular/
 .angular/
 *.pmtiles
-*osm.pbf
+*.osm.pbf
 # IDE / JetBrains
 .idea/
 *.sln.iml

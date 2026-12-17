@@ -9,21 +9,15 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenLocalhost(builder.Configuration.GetValue<int?>("HttpPort") ?? 7002, listenOptions =>
-    {
-        listenOptions.Protocols = HttpProtocols.Http1;
-    });
-    options.ListenLocalhost(builder.Configuration.GetValue<int?>("GrpcPort") ?? 7102, listenOptions =>
-    {
-        listenOptions.Protocols = HttpProtocols.Http2;
-    });
+    options.ListenForService(builder.Configuration.GetValue<int?>("HttpPort") ?? 7002, HttpProtocols.Http1);
+    options.ListenForService(builder.Configuration.GetValue<int?>("GrpcPort") ?? 7102, HttpProtocols.Http2);
 });
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowGateway", policy =>
     {
-        policy.WithOrigins("http://localhost:5000")
+        policy.WithOrigins("http://localhost:5000", "https://localhost:5010")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });

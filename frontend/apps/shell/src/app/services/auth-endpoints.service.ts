@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { LoginRequest, LoginResponse } from '../models/auth.model';
+import {LoginRequest, LoginResponse, RegisterRequest} from '../models/auth.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthEndpointsService {
@@ -9,5 +9,9 @@ export class AuthEndpointsService {
 
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>('/auth/login', request);
+  }
+
+  register(request: RegisterRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>('/auth/register', request);
   }
 }

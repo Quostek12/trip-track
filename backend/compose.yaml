@@ -1,0 +1,105 @@
+name: triptrack
+
+x-development: &development
+  ASPNETCORE_ENVIRONMENT: Development
+  ASPNETCORE_HTTP_PORTS: "8080"
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-triptrack-local}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  auth:
+    build:
+      context: .
+      args:
+        PROJECT: services/Auth/Auth.Api
+    ports:
+      - "127.0.0.1:7000:8080"
+    environment:
+      <<: *development
+      Jwt__Secret: ${JWT_SECRET:-triptrack-local-development-only-signing-key}
+      ConnectionStrings__DefaultConnection: Host=postgres;Database=auth-db;Username=postgres;Password=${POSTGRES_PASSWORD:-triptrack-local}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  resources:
+    build:
+      context: .
+      args:
+        PROJECT: services/Resources/Resources.Api
+    ports:
+      - "127.0.0.1:7001:8080"
+      - "127.0.0.1:7101:8081"
+    environment:
+      <<: *development
+      ConnectionStrings__DefaultConnection: Host=postgres;Database=resources-db;Username=postgres;Password=${POSTGRES_PASSWORD:-triptrack-local}
+      HttpPort: "8080"
+      GrpcPort: "8081"
+      Grpc__Workers: http://workers:8081
+      Grpc__Trips: http://trips:8081
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  workers:
+    build:
+      context: .
+      args:
+        PROJECT: services/Workers/Workers.Api
+    ports:
+      - "127.0.0.1:7002:8080"
+      - "127.0.0.1:7102:8081"
+    environment:
+      <<: *development
+      ConnectionStrings__DefaultConnection: Host=postgres;Database=workers-db;Username=postgres;Password=${POSTGRES_PASSWORD:-triptrack-local}
+      HttpPort: "8080"
+      GrpcPort: "8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  trips:
+    build:
+      context: .
+      args:
+        PROJECT: services/Trips/Trips.Api
+    ports:
+      - "127.0.0.1:7003:8080"
+      - "127.0.0.1:7103:8081"
+    environment:
+      <<: *development
+      ConnectionStrings__DefaultConnection: Host=postgres;Database=trips-db;Username=postgres;Password=${POSTGRES_PASSWORD:-triptrack-local}
+      HttpPort: "8080"
+      GrpcPort: "8081"
+      Grpc__Workers: http://workers:8081
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway:
+    build:
+      context: .
+      args:
+        PROJECT: gateway/Gateway.Api
+    ports:
+      - "127.0.0.1:5000:8080"
+    environment:
+      <<: *development
+      Jwt__Secret: ${JWT_SECRET:-triptrack-local-development-only-signing-key}
+      ReverseProxy__Clusters__auth-cluster__Destinations__destination1__Address: http://auth:8080/
+      ReverseProxy__Clusters__resources-cluster__Destinations__destination1__Address: http://resources:8080/
+      ReverseProxy__Clusters__workers-cluster__Destinations__destination1__Address: http://workers:8080/
+      ReverseProxy__Clusters__trips-cluster__Destinations__destination1__Address: http://trips:8080/
+
+volumes:
+  pgdata:

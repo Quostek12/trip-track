@@ -4,6 +4,7 @@
 @use 'themes';
 
 body {
+  overscroll-behavior: contain;
   background-color: var(--color-background);
   color: var(--color-text-primary);
 }

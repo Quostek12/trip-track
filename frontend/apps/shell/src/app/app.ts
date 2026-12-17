@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import {Navbar} from "./components/navbar";
+import {Navbar} from "./components/navbar/navbar";
 
 @Component({
   imports: [RouterModule, Navbar],

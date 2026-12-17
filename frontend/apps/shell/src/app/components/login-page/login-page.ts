@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize, tap } from 'rxjs';
-import { AuthEndpointsService } from '../services/auth-endpoints.service';
+import { AuthEndpointsService } from '../../services/auth-endpoints.service';
 
 @Component({
   selector: 'tt-shell-login-page',
@@ -49,5 +49,9 @@ export class LoginPage {
         this.error.set(message || 'Nie udało się zalogować. Spróbuj ponownie.');
       },
     });
+  }
+
+  protected redirect(): void {
+    this.router.navigateByUrl('/register');
   }
 }

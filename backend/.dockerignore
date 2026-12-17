@@ -1,0 +1,10 @@
+**
+!Directory.Build.props
+!contracts/**
+!gateway/**
+!services/**
+!shared/**
+**/bin
+**/obj
+**/*.user
+**/.env*

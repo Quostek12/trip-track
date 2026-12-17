@@ -11,7 +11,7 @@ builder.Services.AddCors(opt =>
 {
     opt.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod();
+        policy.WithOrigins("http://localhost:4200", "https://localhost:4200").AllowAnyHeader().AllowAnyMethod();
     });
 });
 
@@ -93,18 +93,21 @@ if (app.Environment.IsDevelopment())
     {
         config.SwaggerEndpoint("/swagger/v1/swagger.json", "Gateway Service"); // GATEWAY
         
-        config.SwaggerEndpoint("http://localhost:7000/swagger/v1/swagger.json", "Auth Service"); // AUTH
-        config.SwaggerEndpoint("http://localhost:7001/swagger/v1/swagger.json", "Resources Service"); // RESOURCES
-        config.SwaggerEndpoint("http://localhost:7002/swagger/v1/swagger.json", "Workers Service"); // WORKERS
-        config.SwaggerEndpoint("http://localhost:7003/swagger/v1/swagger.json", "Trips Service"); // TRIPS
+        config.SwaggerEndpoint((app.Configuration["SwaggerServices:Auth"] ?? "http://localhost:7000") + "/swagger/v1/swagger.json", "Auth Service"); // AUTH
+        config.SwaggerEndpoint((app.Configuration["SwaggerServices:Resources"] ?? "http://localhost:7001") + "/swagger/v1/swagger.json", "Resources Service"); // RESOURCES
+        config.SwaggerEndpoint((app.Configuration["SwaggerServices:Workers"] ?? "http://localhost:7002") + "/swagger/v1/swagger.json", "Workers Service"); // WORKERS
+        config.SwaggerEndpoint((app.Configuration["SwaggerServices:Trips"] ?? "http://localhost:7003") + "/swagger/v1/swagger.json", "Trips Service"); // TRIPS
     });
 }
 
 app.UseRouting();
+app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseHttpsRedirection();
+if (app.Configuration.GetValue("HttpsRedirection:Enabled", true))
+{
+    app.UseHttpsRedirection();
+}
 app.MapReverseProxy();
-app.UseCors("AllowFrontend");
 app.Run();

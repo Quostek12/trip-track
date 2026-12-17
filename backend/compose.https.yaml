@@ -1,0 +1,58 @@
+# Optional local HTTPS endpoints. Run scripts/setup-https.sh first.
+x-https-environment: &https-environment
+  Kestrel__Endpoints__Https__Url: https://+:8443
+  Kestrel__Certificates__Default__Path: /run/secrets/https_certificate
+  Kestrel__Certificates__Default__KeyPath: /run/secrets/https_key
+  HttpsRedirection__Enabled: "false"
+
+x-https-secrets: &https-secrets
+  - https_certificate
+  - https_key
+
+services:
+  auth:
+    ports:
+      - "127.0.0.1:7010:8443"
+    environment:
+      <<: *https-environment
+      Kestrel__Endpoints__Http__Url: http://+:8080
+    secrets: *https-secrets
+
+  resources:
+    ports:
+      - "127.0.0.1:7011:8443"
+    environment:
+      <<: *https-environment
+    secrets: *https-secrets
+
+  workers:
+    ports:
+      - "127.0.0.1:7012:8443"
+    environment:
+      <<: *https-environment
+    secrets: *https-secrets
+
+  trips:
+    ports:
+      - "127.0.0.1:7013:8443"
+    environment:
+      <<: *https-environment
+    secrets: *https-secrets
+
+  gateway:
+    ports:
+      - "127.0.0.1:5010:8443"
+    environment:
+      <<: *https-environment
+      Kestrel__Endpoints__Http__Url: http://+:8080
+      SwaggerServices__Auth: https://localhost:7010
+      SwaggerServices__Resources: https://localhost:7011
+      SwaggerServices__Workers: https://localhost:7012
+      SwaggerServices__Trips: https://localhost:7013
+    secrets: *https-secrets
+
+secrets:
+  https_certificate:
+    file: ${HOME}/.aspnet/triptrack-https/localhost.pem
+  https_key:
+    file: ${HOME}/.aspnet/triptrack-https/localhost.key

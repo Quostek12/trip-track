@@ -1,0 +1,39 @@
+<section class="register-card" aria-labelledby="register-title" lang="pl">
+  <h1 id="register-title">Rejestracja</h1>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field">
+      <label for="register-email">Imię</label>
+      <input id="register-email" type="text" autocomplete="firstName" formControlName="firstName" required
+             [attr.aria-invalid]="form.controls.firstName.touched && form.controls.firstName.invalid"
+             [attr.aria-describedby]="form.controls.firstName.touched && form.controls.firstName.invalid ? 'firstName-error' : null">
+    </div>
+    <div class="field">
+      <label for="register-email">Nazwisko</label>
+      <input id="register-email" type="text" autocomplete="lastName" formControlName="lastName" required
+             [attr.aria-invalid]="form.controls.lastName.touched && form.controls.lastName.invalid"
+             [attr.aria-describedby]="form.controls.lastName.touched && form.controls.lastName.invalid ? 'lastName-error' : null">
+    </div>
+    <div class="field">
+      <label for="register-email">Adres e-mail</label>
+      <input id="register-email" type="email" autocomplete="username" formControlName="email" required
+             [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+             [attr.aria-describedby]="form.controls.email.touched && form.controls.email.invalid ? 'email-error' : null">
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p id="email-error" class="error">Podaj poprawny adres e-mail.</p>
+      }
+    </div>
+    <div class="field">
+      <label for="register-password">Hasło</label>
+      <input id="register-password" type="password" autocomplete="current-password" formControlName="password" required
+             [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+             [attr.aria-describedby]="form.controls.password.touched && form.controls.password.invalid ? 'password-error' : null">
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p id="password-error" class="error">Podaj hasło.</p>
+      }
+    </div>
+    <button type="submit" [disabled]="pending()">{{ pending() ? 'Rejestrowanie…' : 'Zarejestruj się' }}</button>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </form>
+</section>

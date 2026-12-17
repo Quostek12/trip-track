@@ -12,21 +12,15 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenLocalhost(builder.Configuration.GetValue<int?>("HttpPort") ?? 7001, listenOptions =>
-    {
-        listenOptions.Protocols = HttpProtocols.Http1;
-    });
-    options.ListenLocalhost(builder.Configuration.GetValue<int?>("GrpcPort") ?? 7101, listenOptions =>
-    {
-        listenOptions.Protocols = HttpProtocols.Http2;
-    });
+    options.ListenForService(builder.Configuration.GetValue<int?>("HttpPort") ?? 7001, HttpProtocols.Http1);
+    options.ListenForService(builder.Configuration.GetValue<int?>("GrpcPort") ?? 7101, HttpProtocols.Http2);
 });
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowGateway", policy =>
     {
-        policy.WithOrigins("http://localhost:5000")
+        policy.WithOrigins("http://localhost:5000", "https://localhost:5010")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -77,6 +71,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+if (app.Configuration.GetValue("HttpsRedirection:Enabled", true))
+    app.UseHttpsRedirection();
 app.MapControllers();
 app.Run();
